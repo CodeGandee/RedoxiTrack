@@ -19,10 +19,12 @@ namespace RedoxiTrack {
     }
 
     void SimpleSortTrackTarget::print() {
+#if !defined(RDX_DISABLE_DEBUG) && (!defined(REDOXI_TRACK_DEBUG) || REDOXI_TRACK_DEBUG)
         std::cout<<"simplesort target"<<std::endl;
         TrackTarget::print();
         std::cout<<" kalman target "<<std::endl;
         m_kalman_target->print();
+#endif
     }
 
 }

@@ -8,7 +8,13 @@
 #include <algorithm>
 #define MAX_COST_MATRIX_NUM 9999
 
-#define DEBUG 1
+#ifndef REDOXI_TRACK_DEBUG
+#    ifdef RDX_DISABLE_DEBUG
+#        define REDOXI_TRACK_DEBUG 0
+#    else
+#        define REDOXI_TRACK_DEBUG 1
+#    endif
+#endif
 
 namespace RedoxiTrack
 {
@@ -155,7 +161,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
         p.second->set_path_state(p.second->get_path_state() & ~TrackPathStateBitmask::New);
     }
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "--------------------------------- frame id " << frame_number + 1 << " ---------------------------------" << std::endl;
 
     std::cout << "1. self.tracked_stracks" << std::endl;
@@ -220,7 +226,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
         }
     }
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "4. HIGH SCORE DETECTIONS" << std::endl;
     for (auto &p : detections_high) {
         auto &single_botsort_target = p;
@@ -258,7 +264,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
         kalman_target_pool.push_back(single_botsort_target->m_kalman_target);
     }
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "5. unconfirmed" << std::endl;
     for (auto &p : unconfirmed) {
         auto single_botsort_target = dyncast_with_check<BotsortTrackTarget>(p.get());
@@ -307,7 +313,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
     }
     _update_frame_number(frame_number);
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "7. after multi_predict strack_pool" << std::endl;
     for (auto &p : target_pool) {
         auto single_botsort_target = dyncast_with_check<BotsortTrackTarget>(p.get());
@@ -325,7 +331,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
     std::vector<int> unmatched_detection_predict;
     _match_maha_distance(detections_high, target_pool, p_param->m_match_thresh, matched_pair, unmatched_detection_now, unmatched_detection_predict);
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "11. first matched" << std::endl;
     for (auto &match : matched_pair) {
         std::cout << match.first << "," << match.second << std::endl;
@@ -372,7 +378,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
     std::vector<int> unmatched_iou_detection_predict;
     _match_iou_distance(detections_low, first_unmatched_track, 0.5, second_matched_pair, unmatched_iou_detection_now, unmatched_iou_detection_predict);
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "16. second matched" << std::endl;
     for (auto &match : second_matched_pair) {
         std::cout << match.first << "," << match.second << std::endl;
@@ -423,7 +429,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
     std::vector<int> unmatched_track_third;
     _match_maha_distance(unmatched_first_detections, unconfirmed, 0.7, matched_third_pair, unmatched_detection_third, unmatched_track_third);
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "22. third matched" << std::endl;
     for (auto &match : matched_third_pair) {
         std::cout << match.first << "," << match.second << std::endl;
@@ -500,7 +506,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
         }
     }
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "25. activated_starcks" << std::endl;
     for (auto &p : activated) {
         auto single_botsort_target = dyncast_with_check<BotsortTrackTarget>(p.get());
@@ -586,7 +592,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
         }
     }
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "29. before _remove_duplicate_targets m_tracked_targets" << std::endl;
     for (auto &p : m_tracked_targets) {
         auto single_botsort_target = dyncast_with_check<BotsortTrackTarget>(p.second.get());
@@ -599,7 +605,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
     }
 #endif
     _remove_duplicate_targets();
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "31. after _remove_duplicate_targets m_lost_targets" << std::endl;
     for (auto &p : m_lost_targets) {
         auto single_botsort_target = dyncast_with_check<BotsortTrackTarget>(p.second.get());
@@ -613,7 +619,7 @@ void BotsortTracker::track(const cv::Mat &img, const std::vector<DetectionPtr> &
         m_removed_targets[target->get_path_id()] = target;
     }
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "32. output" << std::endl;
     for (auto &p : m_tracked_targets) {
         auto single_botsort_target = dyncast_with_check<BotsortTrackTarget>(p.second.get());
@@ -844,7 +850,7 @@ void BotsortTracker::_match_maha_distance(const std::vector<DetectionPtr> &sourc
 
     auto p_param = dynamic_cast<BotsortTrackerParam *>(m_param.get());
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "ious_dists" << std::endl;
 #endif
     for (size_t i = 0; i < sources.size(); i++) {
@@ -853,14 +859,14 @@ void BotsortTracker::_match_maha_distance(const std::vector<DetectionPtr> &sourc
             auto bbox_now = sources[i]->get_bbox();
             auto iou = compute_iou(bbox_now, bbox_after_predict);
             dist_matrix_iou[i][j] = 1 - iou;
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
             std::cout << dist_matrix_iou[i][j] << ",";
 #endif
             if (dist_matrix_iou[i][j] > p_param->m_proximity_thresh) {
                 dist_matrix_iou_mask[i][j] = 1;
             }
         }
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
         std::cout << std::endl;
 #endif
     }
@@ -898,7 +904,7 @@ void BotsortTracker::_match_maha_distance(const std::vector<DetectionPtr> &sourc
     } else {
         auto p_param = dynamic_cast<BotsortTrackerParam *>(m_param.get());
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
         std::cout << "cosine dists between strack_pool and HIGH SCORE DETECTIONS" << std::endl;
 #endif
 
@@ -912,11 +918,11 @@ void BotsortTracker::_match_maha_distance(const std::vector<DetectionPtr> &sourc
                 }
 
                 dist_matrix_now2prev[i][j] = min(dist_matrix_iou[i][j], dist_matrix_now2prev[i][j]);
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
                 std::cout << cosine_dis << ",";
 #endif
             }
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
             std::cout << std::endl;
 #endif
         }
@@ -950,12 +956,14 @@ void BotsortTracker::_match_maha_distance(const std::vector<DetectionPtr> &sourc
     }
 
     // match
+#if REDOXI_TRACK_DEBUG
     std::cout << "before lapjv match" << std::endl;
+#endif
     lapjv_match(dist_matrix_now2prev, n_det_now, n_det_predict, match_thresh,
                 output_matched_pair,
                 output_unmatched_source, output_unmatched_target);
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "feature dists" << std::endl;
     for (size_t i = 0; i < sources.size(); i++) {
         for (size_t j = 0; j < targets.size(); j++) {
@@ -977,7 +985,7 @@ void BotsortTracker::_match_iou_distance(const std::vector<DetectionPtr> &source
     auto n_det_predict = targets.size();
     std::vector<std::vector<float>> dist_matrix_now2prev(n_det_now, std::vector<float>(n_det_predict, 0));
 
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "15. ious_dists between u_track and low score detections" << std::endl;
 #endif
     for (size_t i = 0; i < sources.size(); i++) {
@@ -986,11 +994,11 @@ void BotsortTracker::_match_iou_distance(const std::vector<DetectionPtr> &source
             auto bbox_now = sources[i]->get_bbox();
             auto iou = compute_iou(bbox_now, bbox_after_predict);
             dist_matrix_now2prev[i][j] = 1 - iou;
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
             std::cout << dist_matrix_now2prev[i][j] << ",";
 #endif
         }
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
         std::cout << std::endl;
 #endif
     }
@@ -1003,17 +1011,17 @@ void BotsortTracker::_fuse_score(std::vector<std::vector<float>> &dist_matrix_io
 {
     if (dist_matrix_iou.size() == 0)
         return;
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
     std::cout << "fuse_score ious_dists" << std::endl;
 #endif
     for (size_t i = 0; i < dist_matrix_iou.size(); i++) {
         for (size_t j = 0; j < dist_matrix_iou[0].size(); j++) {
             dist_matrix_iou[i][j] = 1 - (1 - dist_matrix_iou[i][j]) * detections[i]->get_confidence();
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
             std::cout << dist_matrix_iou[i][j] << ",";
 #endif
         }
-#if DEBUG
+#if REDOXI_TRACK_DEBUG
         std::cout << std::endl;
 #endif
     }

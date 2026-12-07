@@ -28,7 +28,9 @@ namespace RedoxiTrack{
             if (m_optical_param) {
                 m->m_optical_param = std::make_shared<OpticalTrackerParam>();
                 m_optical_param->copy_to(*m->m_optical_param);
+#if !defined(RDX_DISABLE_DEBUG) && (!defined(REDOXI_TRACK_DEBUG) || REDOXI_TRACK_DEBUG)
                 std::cout << "open optical tracker" << std::endl;
+#endif
             }
             if (m_kalman_param) {
                 m->m_kalman_param = std::make_shared<TrackerParam>();

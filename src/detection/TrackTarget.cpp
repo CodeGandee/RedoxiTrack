@@ -52,7 +52,9 @@ namespace RedoxiTrack
     }
 
     void TrackTarget::print() {
+#if !defined(RDX_DISABLE_DEBUG) && (!defined(REDOXI_TRACK_DEBUG) || REDOXI_TRACK_DEBUG)
         std::cout<<"id "<<m_path_id<<" bbox "<<m_bbox<<std::endl;
+#endif
     }
 
     TrackTarget::TrackTarget()

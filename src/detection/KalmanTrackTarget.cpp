@@ -7,9 +7,11 @@
 
 namespace RedoxiTrack{
     void KalmanTrackTarget::print() {
+#if !defined(RDX_DISABLE_DEBUG) && (!defined(REDOXI_TRACK_DEBUG) || REDOXI_TRACK_DEBUG)
         TrackTarget::print();
         std::cout<<"kf state "<<std::endl;
         std::cout<<m_kf.statePost<<std::endl;
+#endif
     }
 
     DetectionPtr KalmanTrackTarget::clone() const {

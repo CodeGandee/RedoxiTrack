@@ -21,12 +21,14 @@ namespace RedoxiTrack {
     }
 
     void BotsortTrackTarget::print() {
+#if !defined(RDX_DISABLE_DEBUG) && (!defined(REDOXI_TRACK_DEBUG) || REDOXI_TRACK_DEBUG)
         std::cout<<"botsort target"<<std::endl;
         TrackTarget::print();
         std::cout<<" optical target "<<std::endl;
         m_optical_target->print();
         std::cout<<" kalman target "<<std::endl;
         m_kalman_target->print();
+#endif
     }
 
 }
